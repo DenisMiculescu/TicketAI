@@ -1,12 +1,15 @@
 
 import sqlite3
+import os
 
 from pathlib import Path
 from contextlib import closing
 
 
-DB_PATH = Path(__file__).resolve().parent / "tickets.db"
-
+DB_PATH = Path(__file__).resolve().parent / os.getenv(
+    "TICKETAI_DB_NAME",
+    "tickets.db"
+)
 
 def get_connection():
     connection = sqlite3.connect(DB_PATH)
