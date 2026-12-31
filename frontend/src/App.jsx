@@ -1,12 +1,14 @@
 
 import { useState } from "react";
 import "./App.css";
+import TicketHistory from "./TicketHistory";
 
 function App() {
   const [description, setDescription] = useState("");
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [activeTab, setActiveTab] = useState("new");
 
   async function analyseTicket(event) {
     event.preventDefault();
@@ -52,61 +54,83 @@ function App() {
         <p>Intelligent IT Support Assistant</p>
       </header>
 
-      <form onSubmit={analyseTicket}>
-        <label htmlFor="description">
-          Support Ticket Description
-        </label>
-
-        <textarea
-          id="description"
-          placeholder="Describe your technical issue..."
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          maxLength={5000}
-          required
-        />
-
-        <button disabled={loading || !description.trim()}>
-          {loading ? "Analysing ticket..." : "Analyse Ticket"}
+      <nav className="navigation-tabs">
+        <button
+          className={activeTab === "new" ? "active" : ""}
+          onClick={() => setActiveTab("new")}
+        >
+          New Ticket
         </button>
-      </form>
 
-      {error && <p className="error">{error}</p>}
+        <button
+          className={activeTab === "history" ? "active" : ""}
+          onClick={() => setActiveTab("history")}
+        >
+          Ticket History
+        </button>
+      </nav>
 
-      {result && (
-        <section className="result">
-          <h2>Classification Result</h2>
+      {activeTab === "new" && (
+        <>
+          <form onSubmit={analyseTicket}>
+            <label htmlFor="description">
+              Support Ticket Description
+            </label>
 
-          <div className="classification-grid">
-            <div>
-              <span>Category</span>
-              <strong>{result.category}</strong>
-            </div>
+            <textarea
+              id="description"
+              placeholder="Describe your technical issue..."
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              maxLength={5000}
+              required
+            />
 
-            <div>
-              <span>Priority</span>
-              <strong
-                className={`priority ${result.priority.toLowerCase()}`}
-              >
-                {result.priority}
-              </strong>
-            </div>
+            <button disabled={loading || !description.trim()}>
+              {loading ? "Analysing ticket..." : "Analyse Ticket"}
+            </button>
+          </form>
 
-            <div>
-              <span>Assigned Team</span>
-              <strong>{result.team}</strong>
-            </div>
-          </div>
+          {error && <p className="error">{error}</p>}
 
-          <h3>Issue Summary</h3>
-          <p>{result.summary}</p>
+          {result && (
+            <section className="result">
+              <h2>Classification Result</h2>
 
-          <h3>Suggested Response</h3>
-          <p>{result.suggested_response}</p>
+              <div className="classification-grid">
+                <div>
+                  <span>Category</span>
+                  <strong>{result.category}</strong>
+                </div>
 
-          <small>AI-generated result. Human review recommended.</small>
-        </section>
+                <div>
+                  <span>Priority</span>
+                  <strong
+                    className={`priority ${result.priority.toLowerCase()}`}
+                  >
+                    {result.priority}
+                  </strong>
+                </div>
+
+                <div>
+                  <span>Assigned Team</span>
+                  <strong>{result.team}</strong>
+                </div>
+              </div>
+
+              <h3>Issue Summary</h3>
+              <p>{result.summary}</p>
+
+              <h3>Suggested Response</h3>
+              <p>{result.suggested_response}</p>
+
+              <small>AI-generated result. Human review recommended.</small>
+            </section>
+          )}
+        </>
       )}
+
+      {activeTab === "history" && <TicketHistory />}
     </main>
   );
 }

@@ -1,11 +1,14 @@
 import json
 import time
 import httpx
+import os
 
 from pathlib import Path
 
-API_URL = "http://127.0.0.1:8000/tickets/analyse"
-
+API_URL = os.getenv(
+    "TICKETAI_API_URL",
+    "http://127.0.0.1:8001/tickets/analyse"
+)
 BASE_DIR = Path(__file__).resolve().parent
 DATASET_PATH = BASE_DIR / "test_tickets.json"
 RESULTS_PATH = BASE_DIR / "results.json"

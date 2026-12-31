@@ -1,6 +1,9 @@
 
 import os
 import httpx
+import sqlite3
+
+from database import init_db, save_ticket, get_all_tickets
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
@@ -14,6 +17,8 @@ from fastapi.middleware.cors import CORSMiddleware
 load_dotenv()
 
 app = FastAPI(title="TicketAI API")
+
+init_db()
 
 app.add_middleware(
     CORSMiddleware,
@@ -78,12 +83,22 @@ async def analyse_ticket(ticket: Ticket):
         if not isinstance(analysis, str) or not analysis.strip():
             raise ValueError("Empty AI response")
 
+
         result = TicketClassification.model_validate_json(analysis)
 
+        classification = result.model_dump()
+
+        ticket_id = save_ticket(
+            ticket.description,
+            classification
+        )
+
         return {
+            "id": ticket_id,
             "description": ticket.description,
-            "classification": result.model_dump()
+            "classification": classification
         }
+
 
     except httpx.HTTPStatusError as e:
         print("OpenRouter status:", e.response.status_code)
@@ -116,4 +131,24 @@ async def analyse_ticket(ticket: Ticket):
         raise HTTPException(
             status_code=502,
             detail="Invalid response from AI model"
+        )
+    
+    except sqlite3.Error as e:
+        print("Database error:", str(e))
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to save ticket"
+        )
+
+
+@app.get("/tickets")
+def retrieve_tickets():
+    try:
+        return get_all_tickets()
+
+    except sqlite3.Error:
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to retrieve tickets"
         )
